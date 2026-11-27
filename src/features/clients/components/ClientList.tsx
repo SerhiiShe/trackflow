@@ -4,14 +4,21 @@ import type { Client } from '../types'
 interface ClientListProps {
   onEditClick: (client: Client) => void
   viewMode: 'grid' | 'list'
+  search: string
 }
 
-export const ClientList = ({ viewMode, onEditClick }: ClientListProps) => {
+export const ClientList = ({ viewMode, onEditClick, search }: ClientListProps) => {
   const { data: clients, isLoading, error } = useClients()
 
   if (isLoading) return <div className="p-4">Loading...</div>
   if (error) return <div className="p-4 text-red-500">{(error as Error).message}</div>
   if (!clients?.length) return <div className="p-4 text-gray-500">Create a first client</div>
+
+  const query = search.trim().toLowerCase()
+  const filteredClients = query
+    ? clients.filter((c) => c.name.toLowerCase().includes(query))
+    : clients
+  if (!filteredClients.length) return <div className="p-4 text-gray-500">Nothing found</div>
 
   // List view
   if (viewMode === 'list') {
@@ -25,7 +32,7 @@ export const ClientList = ({ viewMode, onEditClick }: ClientListProps) => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {clients?.map((client) => {
+            {filteredClients.map((client) => {
               return (
                 <tr
                   key={client.id}
@@ -79,7 +86,7 @@ export const ClientList = ({ viewMode, onEditClick }: ClientListProps) => {
   // Grid view
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {clients?.map((client) => {
+      {filteredClients.map((client) => {
         return (
           <div
             key={client.id}

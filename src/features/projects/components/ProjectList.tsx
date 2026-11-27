@@ -4,6 +4,7 @@ import type { Project } from '../types'
 
 interface ProjectListProps {
   showFinished: boolean
+  search: string
   viewMode: 'grid' | 'list'
   onLogTimeClick: (projectId: string) => void
   onEditClick: (project: Project) => void
@@ -12,6 +13,7 @@ interface ProjectListProps {
 
 export const ProjectList = ({
   showFinished,
+  search,
   viewMode,
   onLogTimeClick,
   onEditClick,
@@ -19,11 +21,20 @@ export const ProjectList = ({
 }: ProjectListProps) => {
   const { data: projects, isLoading, error } = useProjects()
 
-  const filteredProjects = projects?.filter((p) => (showFinished ? true : p.status !== 'Finished'))
+  const query = search.trim().toLowerCase()
+  const filteredProjects = projects?.filter(
+    (p) =>
+      (showFinished || p.status !== 'Finished') &&
+      (!query ||
+        p.name.toLowerCase().includes(query) ||
+        (p.clients?.name ?? '').toLowerCase().includes(query)),
+  )
 
   if (isLoading) return <div className="p-4">Loading...</div>
   if (error) return <div className="p-4 text-red-500">{(error as Error).message}</div>
   if (!projects?.length) return <div className="p-4 text-gray-500">Create your first project</div>
+  if (query && !filteredProjects?.length)
+    return <div className="p-4 text-gray-500">Nothing found</div>
 
   // List view
   if (viewMode === 'list') {

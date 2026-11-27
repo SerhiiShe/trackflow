@@ -6,6 +6,7 @@ import type { Client } from '../features/clients/types'
 export const ClientsPage = () => {
   const [isClientModalOpen, setIsClientModalOpen] = useState(false)
   const [editingClient, setEditingClient] = useState<Client | null>(null)
+  const [search, setSearch] = useState('')
 
   const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => {
     return (localStorage.getItem('clientsViewMode') as 'grid' | 'list') || 'grid'
@@ -33,7 +34,7 @@ export const ClientsPage = () => {
           </button>
         </div>
 
-        <div className="flex gap-6 items-center border-t border-gray-300 pt-2 mt-3">
+        <div className="flex flex-wrap gap-x-6 gap-y-3 items-center border-t border-gray-300 pt-2 mt-3">
           <div className="flex items-center gap-2">
             <div className="flex bg-gray-100 p-1 rounded-lg border border-gray-200">
               <button
@@ -83,10 +84,18 @@ export const ClientsPage = () => {
             </div>
             <span className="text-sm text-gray-600">View</span>
           </div>
+
+          <input
+            type="search"
+            placeholder="Client name..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="ml-auto w-full sm:w-64 p-2 text-sm border rounded bg-gray-50 focus:bg-white focus:ring-blue-500"
+          />
         </div>
       </header>
 
-      <ClientList onEditClick={(client) => setEditingClient(client)} viewMode={viewMode} />
+      <ClientList onEditClick={(client) => setEditingClient(client)} viewMode={viewMode} search={search} />
 
       {isClientModalOpen && (
         <div

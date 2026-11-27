@@ -47,7 +47,7 @@ export const TaskFiltersPanel = ({ filters, onChange, onProjectChange }: TaskFil
         <div className="lg:col-span-1">
           <label className="block text-xs font-medium text-gray-500 mb-1">Search</label>
           <input
-            type="text"
+            type="search"
             placeholder="Task name..."
             value={filters.search || ''}
             onChange={(e) => handleChange('search', e.target.value)}
