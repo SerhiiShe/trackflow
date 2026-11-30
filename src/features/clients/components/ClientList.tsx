@@ -1,13 +1,15 @@
 import { useClients } from '../hooks/useClients'
 import type { Client } from '../types'
+import { sortByName, type SortOrder } from '../../../utils/sortByName'
 
 interface ClientListProps {
   onEditClick: (client: Client) => void
   viewMode: 'grid' | 'list'
   search: string
+  sortOrder: SortOrder
 }
 
-export const ClientList = ({ viewMode, onEditClick, search }: ClientListProps) => {
+export const ClientList = ({ viewMode, onEditClick, search, sortOrder }: ClientListProps) => {
   const { data: clients, isLoading, error } = useClients()
 
   if (isLoading) return <div className="p-4">Loading...</div>
@@ -15,9 +17,10 @@ export const ClientList = ({ viewMode, onEditClick, search }: ClientListProps) =
   if (!clients?.length) return <div className="p-4 text-gray-500">Create a first client</div>
 
   const query = search.trim().toLowerCase()
-  const filteredClients = query
-    ? clients.filter((c) => c.name.toLowerCase().includes(query))
-    : clients
+  const filteredClients = sortByName(
+    query ? clients.filter((c) => c.name.toLowerCase().includes(query)) : clients,
+    sortOrder,
+  )
   if (!filteredClients.length) return <div className="p-4 text-gray-500">Nothing found</div>
 
   // List view

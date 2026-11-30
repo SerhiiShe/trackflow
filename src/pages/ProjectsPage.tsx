@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { SortSelect } from '../components/SortSelect'
+import type { SortOrder } from '../utils/sortByName'
 import { ProjectList } from '../features/projects/components/ProjectList'
 import { ProjectForm } from '../features/projects/components/ProjectForm'
 import { TaskForm } from '../features/tasks/components/TaskForm'
@@ -18,6 +20,7 @@ export const ProjectsPage = () => {
 
   const [showFinished, setShowFinished] = useState(false)
   const [search, setSearch] = useState('')
+  const [sortOrder, setSortOrder] = useState<SortOrder>('default')
   const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => {
     return (localStorage.getItem('projectsViewMode') as 'grid' | 'list') || 'grid'
   })
@@ -107,6 +110,8 @@ export const ProjectsPage = () => {
             <span className="text-sm text-gray-600">Show finished projects</span>
           </label>
 
+          <SortSelect value={sortOrder} onChange={setSortOrder} />
+
           <input
             type="search"
             placeholder="Project or client name..."
@@ -120,6 +125,7 @@ export const ProjectsPage = () => {
       <ProjectList
         showFinished={showFinished}
         search={search}
+        sortOrder={sortOrder}
         viewMode={viewMode}
         onLogTimeClick={(id) => setTaskLogProjectId(id)}
         onEditClick={(project) => setEditingProject(project)}

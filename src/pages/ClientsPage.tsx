@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { SortSelect } from '../components/SortSelect'
+import type { SortOrder } from '../utils/sortByName'
 import { ClientList } from '../features/clients/components/ClientList'
 import { ClientForm } from '../features/clients/components/ClientForm'
 import type { Client } from '../features/clients/types'
@@ -7,6 +9,7 @@ export const ClientsPage = () => {
   const [isClientModalOpen, setIsClientModalOpen] = useState(false)
   const [editingClient, setEditingClient] = useState<Client | null>(null)
   const [search, setSearch] = useState('')
+  const [sortOrder, setSortOrder] = useState<SortOrder>('default')
 
   const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => {
     return (localStorage.getItem('clientsViewMode') as 'grid' | 'list') || 'grid'
@@ -85,6 +88,8 @@ export const ClientsPage = () => {
             <span className="text-sm text-gray-600">View</span>
           </div>
 
+          <SortSelect value={sortOrder} onChange={setSortOrder} />
+
           <input
             type="search"
             placeholder="Client name..."
@@ -95,7 +100,7 @@ export const ClientsPage = () => {
         </div>
       </header>
 
-      <ClientList onEditClick={(client) => setEditingClient(client)} viewMode={viewMode} search={search} />
+      <ClientList onEditClick={(client) => setEditingClient(client)} viewMode={viewMode} search={search} sortOrder={sortOrder} />
 
       {isClientModalOpen && (
         <div

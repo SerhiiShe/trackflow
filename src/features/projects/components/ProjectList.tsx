@@ -1,10 +1,12 @@
 import { formatSeconds } from '../../../utils/timeFormat'
 import { useProjects } from '../hooks/useProjects'
 import type { Project } from '../types'
+import { sortByName, type SortOrder } from '../../../utils/sortByName'
 
 interface ProjectListProps {
   showFinished: boolean
   search: string
+  sortOrder: SortOrder
   viewMode: 'grid' | 'list'
   onLogTimeClick: (projectId: string) => void
   onEditClick: (project: Project) => void
@@ -14,6 +16,7 @@ interface ProjectListProps {
 export const ProjectList = ({
   showFinished,
   search,
+  sortOrder,
   viewMode,
   onLogTimeClick,
   onEditClick,
@@ -22,12 +25,15 @@ export const ProjectList = ({
   const { data: projects, isLoading, error } = useProjects()
 
   const query = search.trim().toLowerCase()
-  const filteredProjects = projects?.filter(
-    (p) =>
-      (showFinished || p.status !== 'Finished') &&
-      (!query ||
-        p.name.toLowerCase().includes(query) ||
-        (p.clients?.name ?? '').toLowerCase().includes(query)),
+  const filteredProjects = sortByName(
+    projects?.filter(
+      (p) =>
+        (showFinished || p.status !== 'Finished') &&
+        (!query ||
+          p.name.toLowerCase().includes(query) ||
+          (p.clients?.name ?? '').toLowerCase().includes(query)),
+    ) ?? [],
+    sortOrder,
   )
 
   if (isLoading) return <div className="p-4">Loading...</div>
