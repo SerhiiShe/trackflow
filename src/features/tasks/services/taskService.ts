@@ -22,6 +22,9 @@ export const getTaskLogs = async ({
       count: 'exact',
     })
 
+  // Hide tasks that belong to archived (soft-deleted) projects
+  query = query.eq('projects.is_archived', false)
+
   if (userId) query = query.eq('user_id', userId)
   if (projectId) query = query.eq('project_id', projectId)
   if (clientId) query = query.eq('projects.client_id', clientId)
@@ -138,6 +141,9 @@ export const exportTaskLogs = async ({
   let query = supabase
     .from('task_logs')
     .select('*, projects!inner(name, client_id, clients(name)), profiles(full_name, email)')
+
+  // Hide tasks that belong to archived (soft-deleted) projects
+  query = query.eq('projects.is_archived', false)
 
   if (userId) query = query.eq('user_id', userId)
   if (projectId) query = query.eq('project_id', projectId)

@@ -8,6 +8,7 @@ export const useArchiveProject = () => {
     mutationFn: archiveProject,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] })
+      queryClient.invalidateQueries({ queryKey: ['task_logs'] })
     }
   })
 }
